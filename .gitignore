@@ -1,0 +1,11 @@
+# Private planning notes (not for submission)
+timepass.md
+
+# MATLAB
+*.asv
+*.m~
+slprj/
+codegen/
+
+# OS
+.DS_Store
