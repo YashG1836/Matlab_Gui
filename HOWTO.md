@@ -32,7 +32,7 @@ You need two MATLAB **functions** (not scripts). You do **not** change them to u
 | Simulate function | Take inputs, return results. | `function [est, gt] = noisy_data(raw_data, SNR, CFO)` |
 | Plot function | Take the results and draw **one figure**. Any number of subplots, legends, colorbars. | `function plot_noisy_data(est, gt)` |
 
-Only have one function that computes *and* plots? That works too, see recipe 3.8. Only have a script? See recipe 3.11.
+Only have one function that computes *and* plots? That works too, see recipe 4.8. Only have a script? See recipe 4.11. Before adding a function, check section 6 (Limitations) for things that need installing or a small change.
 
 ### Step 2: Know where the files are
 
@@ -80,7 +80,7 @@ Details:
 
 ### Step 5: Save and restart
 
-Save `functionRegistry.m`, close the Parameter Explorer window, and run `paramExplorer` again. Your function is now in the dropdown. If something is wrong, the message under the buttons says which line to fix (see section 6).
+Save `functionRegistry.m`, close the Parameter Explorer window, and run `paramExplorer` again. Your function is now in the dropdown. If something is wrong, the message under the buttons says which line to fix (see section 7).
 
 ## 4. Recipes for different kinds of function
 
@@ -137,7 +137,58 @@ Then use it as in 4.8 (`e.simulate = 'myScript'; e.plot = '';`).
 
 To take `raw_data` from the workspace instead (after double-clicking `raw_data.mat`), change its line to `fromWorkspace('raw_data')`.
 
-## 6. If something goes wrong
+## 6. Limitations
+
+The app runs your code exactly as written. So it works whenever your code would work if you typed the same calls in the Command Window on that computer, and fails where that would fail.
+
+### 6.1 Code that depends on the computer it runs on
+
+These are like the `cdfplot` case: the code is correct and runs on one computer, but fails on another because of what is installed or set up there. The app cannot fix these; install what is missing, or change the code.
+
+| Cause | Typical error | What to do |
+|---|---|---|
+| **Toolbox not installed.** Your code calls a function from a MATLAB toolbox, e.g. `cdfplot`, `normpdf` (Statistics and Machine Learning), `awgn`, `qammod` (Communications), `butter`, `pwelch` (Signal Processing), `tf`, `lsim` (Control System). The app itself needs no toolbox. | `Undefined function 'cdfplot' for input arguments of type 'double'.` | Type `ver` to see installed toolboxes and `which cdfplot` to see where a function comes from. Install the toolbox (Home → Add-Ons), or replace the call with core MATLAB code. This is the one change made to the OFDM example (section 5). With the toolbox installed, the original file works unchanged. |
+| **Toolbox installed, but no free licence** (shared network licences). | `License checkout failed.` | Try again later, or ask for a licence. |
+| **Older MATLAB.** Your code uses a function added in a newer release than the one running. The app needs R2020b or newer. | `Undefined function ...` | Use a newer MATLAB, or replace the call. The function's documentation page says when it was introduced. |
+| **Helper function in a folder not in `e.folder`**. | `Undefined function 'myHelper' ...` | Add that folder to `e.folder` (recipe 4.10). |
+| **Absolute file paths** in your code, e.g. `load('C:\Users\kartik\data.mat')`. Works only on the computer where that path exists. | `Unable to find file or directory ...` | Use paths relative to `e.folder` (e.g. `load('data.mat')`), or pass the data in with `fromFile`. |
+| **Data file missing.** A `.mat` or data file was not copied with the code. | `Data file not found ...` or `Unable to find file ...` | Copy it into `e.folder`. |
+| **Relative paths that expect another current folder**, e.g. `load('../data/x.mat')` written for running from a different folder. | `Unable to find file ...` | Make that folder the first entry of `e.folder`; your code runs with it as the current folder. |
+| **Compiled MEX files** built for another operating system (`.mexw64` is Windows only, `.mexmaca64` Mac only). | `Undefined function ...` or `Invalid MEX-file ...` | Rebuild the MEX file for this computer, or use the `.m` version. |
+| **Upper/lower case in names.** Mac and Linux treat `noisyData` and `noisydata` as different names; Windows may not. | `cannot find noisydata.m` | Write names exactly as the file name. |
+| **Same name as another function.** Your function or helper is named like a MATLAB function or like a file in another project (e.g. `filter.m`, `plot.m`), so the wrong one runs. | Wrong results, or errors from inside a MATLAB function | Rename your file (and its `function` line). |
+| **Setup done elsewhere.** Your code expects variables or globals created by a startup script, or by running something first. | `Unrecognized function or variable ...` | Run that setup first, or pass the value in with `fromWorkspace` / `fromFile`. |
+| **External programs or other languages** (`system(...)`, `py.*`, Excel via `actxserver`). | Varies | Install and set them up on this computer too. |
+
+### 6.2 Code that needs a small change
+
+The cases below do not fit how the app calls functions. The simplest change is a short **wrapper function** saved in your own folder, which calls your original function in the form the app expects. Your original files stay untouched:
+
+```matlab
+% myPlotForGui.m (new file in your folder)
+function myPlotForGui(y, snr)
+    myPlot(y, snr, 'Results');     % add the extra value the app cannot pass
+end
+```
+
+Then use `e.plot = 'myPlotForGui';` in the registry. The same idea works for the simulate function.
+
+| Does not work as is | What to do |
+|---|---|
+| A **script** (no `function` line) | Turn it into a function (recipe 4.11). |
+| The plot function needs a value that is neither an output nor an input of the simulate function (e.g. a title text, a setting only the plot uses) | Wrapper that adds the value. |
+| The plot function needs the outputs in a different order, or not the first ones | Wrapper that reorders them. |
+| The plot function opens **more than one figure** | Only the last one is shown. Put everything in one figure with subplots, or register each figure as a separate function. |
+| A tunable input that is a **vector or matrix** (e.g. a list of frequencies) | Sliders take single numbers. Use `choice` with a few preset vectors (shown by their size), or a wrapper that builds the vector from a number. |
+| An **object of your own class** as a fixed input | `constant` cannot create it; save the object in a `.mat` file and use `fromFile`. |
+| Code that **waits for the user**: `input`, `ginput`, `keyboard`, `pause` without a time, file or question dialogs | The app would stop and wait. Replace these with inputs. |
+| An **animation** (a plot redrawn in a loop) | Only the last frame is shown. |
+| Figure-level extras: `annotation` text boxes and arrows, `sgtitle`, two y-axes (`yyaxis`), custom click callbacks | May not appear or may look different. Put text in an axes `title` instead. Zoom and pan still work. |
+| Fixed axis limits (`xlim`, `ylim`) in the plot function | Parts of the plot can fall outside the limits at some values. Remove them to let MATLAB choose. |
+
+Also note: functions that use random numbers (`rand`, `randn`) give a new random result on every run, so the plot changes slightly even when the values stay the same.
+
+## 7. If something goes wrong
 
 | Message | What to do |
 |---|---|
@@ -148,11 +199,11 @@ To take `raw_data` from the workspace instead (after double-clicking `raw_data.m
 | `Variable "x" is not in the MATLAB workspace` | Load it (double-click the `.mat` file), then press **Run**. |
 | `... contains several variables` | Name the one you want: `fromFile('data.mat', 'name')`. |
 | `slider "X" has default ... outside [...]` | Make the default lie between min and max. |
-| `Undefined function ...` inside your code | A helper function or toolbox is missing: add its folder to `e.folder`. |
+| `Undefined function ...` inside your code | A helper folder is missing from `e.folder`, a toolbox is not installed (e.g. `cdfplot`), or the MATLAB release is too old. See section 6.1. Typing `which name` shows whether MATLAB can find a function. |
 | `The plot function did not draw anything` | Check that the plot function actually plots. |
 | `Could not read functionRegistry.m` | A typing mistake in `functionRegistry.m`, e.g. a missing bracket or quote. The rest of the message says where. |
 | Plot looks empty at some values | The plot function may set fixed axis limits (`xlim`, `ylim`). |
 
-## 7. See the plots without the GUI
+## 8. See the plots without the GUI
 
 To compare with the usual way of running the functions, type `compare_plots` in the Command Window (Current Folder = this project folder). It opens two ordinary figure windows, one OFDM ranging plot and one noisy constellation plot, using the same starting values as the GUI, and prints the commands it runs. Close them with `close all`.
