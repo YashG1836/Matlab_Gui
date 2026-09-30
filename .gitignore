@@ -1,6 +1,9 @@
 # Private planning notes (not for submission)
 timepass.md
 
+# AI assistant tool config/session files (not part of the submission)
+.claude/
+
 # MATLAB
 *.asv
 *.m~
