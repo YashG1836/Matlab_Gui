@@ -14,7 +14,7 @@ Needs MATLAB R2020b or newer (tested on R2026a). No toolboxes.
 | **Function** dropdown | Choose which function to explore. |
 | Sliders and number boxes | Drag a slider or type an exact value. The plot updates straight away. |
 | Option lists | Pick a text option or true/false. |
-| Grey lines | Fixed inputs (data, settings, objects), shown with their size and type. |
+| Grey lines | Fixed inputs (data, settings, objects), shown with their size, type and where they came from (workspace, file or fixed). |
 | **Pin** | Keeps a copy of the current plot below the live one, labelled with its values. Pinned plots use the same axis scale as the live plot, so they are easy to compare. Up to 10. |
 | **Clear** | Removes all pinned plots. |
 | **Run** | Reloads data files and workspace variables, then plots again. For slow functions this is the only way to update. |
@@ -49,7 +49,7 @@ Open `functionRegistry.m`, copy one of the existing blocks (from `e = struct();`
     e.simulate = 'noisy_data';                         % simulate function name (no .m)
     e.plot     = 'plot_noisy_data';                    % plot function name (no .m)
     e.inputs   = {                                     % one line per input, in order
-        fromFile('raw_data.mat')                       % input 1: raw_data, fixed
+        fromWorkspace('raw_data')                      % input 1: raw_data, fixed
         slider('SNR',      0,    30, 15,  1, 'dB')     % input 2: SNR
         slider('CFO', -10000, 10000,  0, 10, 'Hz')     % input 3: CFO
     };
@@ -66,17 +66,17 @@ Open `functionRegistry.m`, copy one of the existing blocks (from `e = struct();`
 |---|---|---|
 | A number to tune | `slider(label, min, max, default, step, unit)` | `slider('SNR', 0, 30, 15, 1, 'dB')` |
 | One of a few options (text, numbers, true/false) | `choice(label, {options}, default)` | `choice('Mode', {'fast', 'exact'})` <br> `choice('Use filter', {true, false})` |
+| Any variable you have in the MATLAB workspace: a string, a struct, an array, an object of your own class | `fromWorkspace('variable')` <br> `fromWorkspace('variable', 'file.mat')` | `fromWorkspace('raw_data')` <br> `fromWorkspace('modem')` |
 | Data saved in a `.mat` file | `fromFile('file.mat')` <br> `fromFile('file.mat', 'variable')` | `fromFile('raw_data.mat')` |
-| A variable you load into the workspace yourself | `fromWorkspace('variable')` | `fromWorkspace('raw_data')` |
-| A fixed number, text, struct or object | `constant(value, label)` | `constant(1e4, 'fs')` <br> `constant(struct('duration', 10), 'settings')` |
+| A fixed number, text or struct written in the registry | `constant(value, label)` | `constant(1e4, 'fs')` <br> `constant(struct('duration', 10), 'settings')` |
 
 Details:
 
 - **slider:** `default`, `step` and `unit` can be left out (default = middle, step = 1/100 of the range). If `min` and `step` are whole numbers, the value is always a whole number. The number box accepts any value inside the range.
 - **choice:** `default` can be left out (the first option is used).
 - **fromFile:** the file is looked for in `e.folder` first. Without a variable name, the file's only variable is used, or the one named like the file.
-- **fromWorkspace:** load the variable first (e.g. double-click the `.mat` file, or run a script), then choose the function or press **Run**.
-- **constant:** the value is created when the app starts, so it cannot use your own classes. For an object of your own class, save it in a `.mat` file and use `fromFile` instead.
+- **fromWorkspace:** create or load the variable first, any way you like (e.g. `modem = MyModem('qpsk');`, or double-click a `.mat` file), then choose the function or press **Run**. It is passed to your function as it is. If you change it later, press **Run** to use the new value. With a file name as well, `fromWorkspace('raw_data', 'raw_data.mat')`, the file is used whenever the variable is not in the workspace.
+- **constant:** the value is created when the app starts, before your folders are on the path, so it cannot create objects of your own classes. Use `fromWorkspace` for those.
 
 ### Step 5: Save and restart
 
@@ -96,7 +96,7 @@ Save `functionRegistry.m`, close the Parameter Explorer window, and run `paramEx
 
 **4.5 Data from a file.** Put the `.mat` file in `e.folder` and use `fromFile('data.mat')`. If your function loads the file itself (e.g. `load('data/x.mat')`), nothing extra is needed: your functions run with `e.folder` as the current folder.
 
-**4.6 A settings struct or object that never changes.** Use `constant(struct(...), 'settings')`, or save the object in a `.mat` file and use `fromFile`.
+**4.6 An object, string or struct that does not change** (e.g. a modem object, a configuration struct, a mode name). Create it in the workspace and use `fromWorkspace('name')`; this works for any type, including your own classes. For a simple value you prefer to keep in the registry, use `constant(...)`.
 
 **4.7 Optional inputs you do not need to set.** Leave the trailing ones out of `e.inputs`; your function receives fewer inputs, exactly as if called by hand.
 
@@ -130,12 +130,12 @@ Then use it as in 4.8 (`e.simulate = 'myScript'; e.plot = '';`).
 | Function | Folder | Shows |
 |---|---|---|
 | OFDM ranging | `functions/ofdm_ranging` | Three sliders; plot gets the SNR and Bandwidth values for its titles; two subplots. |
-| Noisy constellation | `functions/noisy_data` | A fixed input (`raw_data`) loaded from `raw_data.mat`, before two sliders. |
+| Noisy constellation | `functions/noisy_data` | A fixed input (`raw_data`) taken from the workspace, before two sliders. |
 | Damped oscillator | `functions/damped_oscillator` | A fixed settings struct, three sliders and an option list; three outputs; three subplots, one spanning the full width, with a legend. |
 
 `plotOFDMRangingResults.m` has one change from the original: `cdfplot` is replaced with the same calculation using `stairs`, so it runs without the Statistics and Machine Learning Toolbox.
 
-To take `raw_data` from the workspace instead (after double-clicking `raw_data.mat`), change its line to `fromWorkspace('raw_data')`.
+The noisy constellation uses `fromWorkspace('raw_data', 'raw_data.mat')`: if a variable `raw_data` exists in your workspace, that is used; otherwise it is loaded from `raw_data.mat`. The grey line under **Function** shows which one was used.
 
 ## 6. Limitations
 
@@ -180,7 +180,6 @@ Then use `e.plot = 'myPlotForGui';` in the registry. The same idea works for the
 | The plot function needs the outputs in a different order, or not the first ones | Wrapper that reorders them. |
 | The plot function opens **more than one figure** | Only the last one is shown. Put everything in one figure with subplots, or register each figure as a separate function. |
 | A tunable input that is a **vector or matrix** (e.g. a list of frequencies) | Sliders take single numbers. Use `choice` with a few preset vectors (shown by their size), or a wrapper that builds the vector from a number. |
-| An **object of your own class** as a fixed input | `constant` cannot create it; save the object in a `.mat` file and use `fromFile`. |
 | Code that **waits for the user**: `input`, `ginput`, `keyboard`, `pause` without a time, file or question dialogs | The app would stop and wait. Replace these with inputs. |
 | An **animation** (a plot redrawn in a loop) | Only the last frame is shown. |
 | Figure-level extras: `annotation` text boxes and arrows, `sgtitle`, two y-axes (`yyaxis`), custom click callbacks | May not appear or may look different. Put text in an axes `title` instead. Zoom and pan still work. |
@@ -196,7 +195,7 @@ Also note: functions that use random numbers (`rand`, `randn`) give a new random
 | `folder not found` | Check the path in `e.folder`. On Windows it looks like `C:\...`. |
 | `X takes 3 input(s), but e.inputs lists 4` | Give one line per input, in order. |
 | `Not enough input arguments. Check that e.inputs lists every input...` | An input line is missing, or inputs are in the wrong order. |
-| `Variable "x" is not in the MATLAB workspace` | Load it (double-click the `.mat` file), then press **Run**. |
+| `Variable "x" is not in the MATLAB workspace` | Create or load it in the Command Window (or double-click its `.mat` file), then press **Run**. |
 | `... contains several variables` | Name the one you want: `fromFile('data.mat', 'name')`. |
 | `slider "X" has default ... outside [...]` | Make the default lie between min and max. |
 | `Undefined function ...` inside your code | A helper folder is missing from `e.folder`, a toolbox is not installed (e.g. `cdfplot`), or the MATLAB release is too old. See section 6.1. Typing `which name` shows whether MATLAB can find a function. |

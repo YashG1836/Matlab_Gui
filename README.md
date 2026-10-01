@@ -46,7 +46,7 @@ is added to the MATLAB path while the function is in use.
 | `paramExplorer.m` | The GUI. Run this. Never needs editing. |
 | `functionRegistry.m` | The list of functions and their inputs. The only file to edit when adding a function. |
 | `functions/ofdm_ranging/` | Example: OFDM ranging (SNR, bandwidth, trials → CDF and histogram). |
-| `functions/noisy_data/` | Example: noisy constellation (fixed `raw_data` from `raw_data.mat`, SNR and CFO sliders). |
+| `functions/noisy_data/` | Example: noisy constellation (fixed `raw_data` taken from the workspace, or from `raw_data.mat` if not there; SNR and CFO sliders). |
 | `functions/damped_oscillator/` | Example: damped oscillator (fixed settings struct, three sliders, an option list, three subplots). |
 | `compare_plots.m` | Opens one OFDM and one noisy constellation plot the usual way, without the GUI, for comparison. |
 | `HOWTO.md` | How to run the app and add a function. |

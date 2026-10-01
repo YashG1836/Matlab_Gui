@@ -19,8 +19,11 @@ function registry = functionRegistry()
 %                  choice(label, {option1, option2, ...}, default)
 %                  fromFile('data.mat')           value loaded from a file
 %                  fromFile('data.mat', 'name')   one variable from a file
-%                  fromWorkspace('name')          variable in the workspace
-%                  constant(value)                any fixed value or object
+%                  fromWorkspace('name')          any variable in the workspace:
+%                                                 string, struct, object...
+%                  fromWorkspace('name', 'data.mat')   same, or from the
+%                                                 file when not in the workspace
+%                  constant(value)                a fixed value written here
 %
 %   Optional:
 %   e.liveUpdate = false   Slow function: plot only when Run is pressed.
@@ -51,7 +54,7 @@ function registry = functionRegistry()
     e.simulate = 'noisy_data';
     e.plot     = 'plot_noisy_data';
     e.inputs   = {
-        fromFile('raw_data.mat')
+        fromWorkspace('raw_data', 'raw_data.mat')    % workspace first, else the file
         slider('SNR',      0,    30, 15,  1, 'dB')
         slider('CFO', -10000, 10000,  0, 10, 'Hz')
     };
@@ -130,15 +133,25 @@ function s = fromFile(file, variable)
     s.source = sprintf('Loaded from %s', s.file);
 end
 
-function s = fromWorkspace(variable)
-%FROMWORKSPACE  A fixed input taken from the MATLAB workspace.
+function s = fromWorkspace(variable, file)
+%FROMWORKSPACE  A fixed input taken from the MATLAB workspace: any variable,
+%   e.g. a string, a struct or an object of your own class.
+%   fromWorkspace('name', 'data.mat') loads it from data.mat instead when
+%   it is not in the workspace.
     if ~isvarname(variable)
         error('fromWorkspace: "%s" is not a valid variable name.', variable);
     end
+    if nargin < 2
+        file = '';
+    end
     s.kind = 'workspace';
     s.variable = char(variable);
+    s.file = char(file);
     s.label = s.variable;
     s.source = 'Taken from the MATLAB workspace';
+    if ~isempty(s.file)
+        s.source = sprintf('Taken from the MATLAB workspace, or loaded from %s if not there', s.file);
+    end
 end
 
 function s = constant(value, label)

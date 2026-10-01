@@ -287,7 +287,7 @@ function paramExplorer()
                 continue;
             end
             try
-                fixedVals{i} = fixedValue(s, entry.folders, appDir);
+                [fixedVals{i}, source] = fixedValue(s, entry.folders, appDir);
             catch err
                 fixedLabels{i}.Text = sprintf('%s: not loaded', s.label);
                 fixedLabels{i}.FontColor = [0.75 0.1 0.1];
@@ -295,7 +295,7 @@ function paramExplorer()
                 ok = false;
                 return;
             end
-            fixedLabels{i}.Text = sprintf('%s: %s', s.label, describeValue(fixedVals{i}));
+            fixedLabels{i}.Text = sprintf('%s: %s (%s)', s.label, describeValue(fixedVals{i}), source);
             fixedLabels{i}.FontColor = [0.45 0.45 0.45];
         end
     end
@@ -852,40 +852,53 @@ function lims = axesLimits(ax)
     end
 end
 
-function v = fixedValue(s, folders, appDir)
+function [v, source] = fixedValue(s, folders, appDir)
+% Value of a fixed input, and a short note of where it came from.
     switch s.kind
         case 'constant'
             v = s.value;
+            source = 'fixed';
         case 'workspace'
-            if ~evalin('base', sprintf('exist(''%s'', ''var'')', s.variable))
-                configError(['Variable "%s" is not in the MATLAB workspace. Load it first ' ...
+            if evalin('base', sprintf('exist(''%s'', ''var'')', s.variable))
+                v = evalin('base', s.variable);
+                source = 'workspace';
+            elseif ~isempty(s.file)
+                v = loadFromFile(findDataFile(s.file, folders, appDir), s.variable, s.file);
+                [~, name, ext] = fileparts(s.file);
+                source = [name ext];
+            else
+                configError(['Variable "%s" is not in the MATLAB workspace. Create or load it first ' ...
                     '(for example, double-click its .mat file), then press Run.'], s.variable);
             end
-            v = evalin('base', s.variable);
         case 'file'
-            file = findDataFile(s.file, folders, appDir);
-            data = load(file);
-            if ~isstruct(data)
-                v = data;
-                return;
-            end
-            vars = fieldnames(data);
-            [~, base] = fileparts(file);
-            if ~isempty(s.variable)
-                if ~isfield(data, s.variable)
-                    configError('%s has no variable "%s". It contains: %s.', file, s.variable, strjoin(vars, ', '));
-                end
-                v = data.(s.variable);
-            elseif numel(vars) == 1
-                v = data.(vars{1});
-            elseif isfield(data, base)
-                v = data.(base);
-            else
-                configError('%s contains several variables (%s). Choose one: fromFile(''%s'', ''name'').', ...
-                    file, strjoin(vars, ', '), s.file);
-            end
+            v = loadFromFile(findDataFile(s.file, folders, appDir), s.variable, s.file);
+            [~, name, ext] = fileparts(s.file);
+            source = [name ext];
         otherwise
             configError('Unknown input type "%s".', s.kind);
+    end
+end
+
+function v = loadFromFile(file, variable, shownName)
+    data = load(file);
+    if ~isstruct(data)
+        v = data;
+        return;
+    end
+    vars = fieldnames(data);
+    [~, base] = fileparts(file);
+    if ~isempty(variable)
+        if ~isfield(data, variable)
+            configError('%s has no variable "%s". It contains: %s.', file, variable, strjoin(vars, ', '));
+        end
+        v = data.(variable);
+    elseif numel(vars) == 1
+        v = data.(vars{1});
+    elseif isfield(data, base)
+        v = data.(base);
+    else
+        configError('%s contains several variables (%s). Choose one: fromFile(''%s'', ''name'').', ...
+            file, strjoin(vars, ', '), shownName);
     end
 end
 
