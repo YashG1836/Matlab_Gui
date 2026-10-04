@@ -55,6 +55,6 @@ is added to the MATLAB path while the function is in use.
 
 | File | Purpose |
 |---|---|
-| `Project_Proposal.pdf` | Project proposal. |
+| `Project_Proposal.pdf` | Project requirements. |
 | `DesignPlan.pdf` | Design plan. |
-| `Week1.pdf`, `Week2.pdf` | Weekly progress reports. |
+| `Week1.pdf`, `Week2.pdf`, `Week3.pdf` | Weekly progress reports. |
