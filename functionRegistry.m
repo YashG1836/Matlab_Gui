@@ -26,7 +26,12 @@ function registry = functionRegistry()
 %                  constant(value)                a fixed value written here
 %
 %   Optional:
-%   e.liveUpdate = false   Slow function: plot only when Run is pressed.
+%   e.runMode    = 'slider'   How the plot is updated (default 'slider'):
+%                  'slider'   updates while a slider moves
+%                  'button'   updates only when Run is pressed (slow functions)
+%                  'live'     re-runs repeatedly between Start and Stop, even
+%                             without slider changes (e.g. live measurements)
+%   e.interval   = 0.5     Seconds between re-runs in 'live' mode.
 %   e.plotArgs   = [2 3]   Inputs also passed to e.plot after the outputs.
 %                          Normally worked out automatically.
 %   e.numOutputs = 2       Outputs of e.simulate. Only needed when
@@ -72,6 +77,30 @@ function registry = functionRegistry()
         slider('Natural frequency', 0.2,   5,   1,  0.1, 'Hz')
         slider('Amplitude',         0.5,   5,   1,  0.1)
         choice('Excitation', {'release', 'impulse', 'step'})
+    };
+    registry{end+1} = e;
+
+    % ---- Damped oscillator, Run button ----------------------------------
+    % The same block as above with one change: it plots only when Run is
+    % pressed, as for a slow function.
+    e.name     = 'Damped oscillator (Run button)';
+    e.runMode  = 'button';
+    registry{end+1} = e;
+
+    % ---- Live sensor ----------------------------------------------------
+    % Re-runs every 0.5 s between Start and Stop. Each run reads the newest
+    % samples, so the plot moves on without any slider changes.
+    e = struct();
+    e.name     = 'Live sensor';
+    e.folder   = 'functions/live_sensor';
+    e.simulate = 'readSensor';
+    e.plot     = 'plotSensor';
+    e.runMode  = 'live';
+    e.interval = 0.5;
+    e.inputs   = {
+        slider('Frequency',   0.1,  2, 0.5,  0.1, 'Hz')
+        slider('Noise level',   0,  1, 0.2, 0.05)
+        slider('Window',        2, 20,  10,    1, 's')
     };
     registry{end+1} = e;
 end

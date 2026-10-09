@@ -41,10 +41,12 @@ function paramExplorer()
     pinCount    = 0;
     busy        = false;
     pending     = false;
+    lastRunOk   = false;
+    loopTimer   = [];
 
     % ------------------------------------------------------------ window
     fig = uifigure('Name', 'Parameter Explorer', 'Position', [60 60 1280 780], 'Visible', 'off');
-    fig.CloseRequestFcn = @(~, ~) onClose();
+    fig.DeleteFcn = @(~, ~) onDeleted();
 
     mainGrid = uigridlayout(fig, [1 2]);
     mainGrid.ColumnWidth = {320, '1x'};
@@ -64,7 +66,7 @@ function paramExplorer()
     buttons = uigridlayout(side, [1 3]);
     buttons.Padding = [0 0 0 0];
     buttons.ColumnSpacing = 6;
-    uibutton(buttons, 'Text', 'Run', 'ButtonPushedFcn', @(~, ~) onRun());
+    runButton = uibutton(buttons, 'Text', 'Run', 'ButtonPushedFcn', @(~, ~) onRun());
     uibutton(buttons, 'Text', 'Pin', 'ButtonPushedFcn', @(~, ~) onPin());
     uibutton(buttons, 'Text', 'Clear', 'ButtonPushedFcn', @(~, ~) onClear());
 
@@ -87,6 +89,7 @@ function paramExplorer()
 
     % ========================================================= callbacks
     function selectEntry(idx)
+        stopLoop();
         clearPins();
         resetLive();
         entry = [];
@@ -103,13 +106,21 @@ function paramExplorer()
             return;
         end
         buildControls();
+        if strcmp(entry.runMode, 'live')
+            runButton.Text = 'Start';
+        else
+            runButton.Text = 'Run';
+        end
         if ~loadFixedInputs()
             return;
         end
-        if entry.liveUpdate
-            compute();
-        else
-            setStatus('Press Run to plot.');
+        switch entry.runMode
+            case 'slider'
+                compute();
+            case 'button'
+                setStatus('Press Run to plot.');
+            case 'live'
+                setStatus('Press Start to begin the live run.');
         end
     end
 
@@ -118,9 +129,76 @@ function paramExplorer()
             selectEntry(dropdown.Value);
             return;
         end
+        if strcmp(entry.runMode, 'live')
+            if isLooping()
+                stopLoop();
+                setStatus('Live run stopped.');
+            else
+                startLoop();
+            end
+            return;
+        end
         if loadFixedInputs()
             compute();
         end
+    end
+
+    % Live run: re-run the function every e.interval seconds until Stop.
+    function startLoop()
+        if ~loadFixedInputs()
+            return;
+        end
+        compute();
+        if ~lastRunOk
+            return;
+        end
+        loopTimer = timer('ExecutionMode', 'fixedSpacing', 'Period', entry.interval, ...
+            'BusyMode', 'drop', 'TimerFcn', @(~, ~) onTick(), 'StopFcn', @(t, ~) deleteTimer(t));
+        runButton.Text = 'Stop';
+        start(loopTimer);
+        showRunning();
+    end
+
+    function onTick()
+        if ~isvalid(fig) || isempty(entry)
+            stopLoop();
+            return;
+        end
+        try
+            ok = loadFixedInputs();
+            if ok
+                compute();
+                ok = lastRunOk;
+            end
+        catch err
+            showError(err);
+            ok = false;
+        end
+        if ok
+            showRunning();
+        else
+            stopLoop();
+            status.Text = [status.Text ' Live run stopped.'];
+        end
+    end
+
+    function stopLoop()
+        if ~isempty(loopTimer) && isvalid(loopTimer)
+            stop(loopTimer);
+        end
+        loopTimer = [];
+        if isvalid(runButton) && ~isempty(entry) && strcmp(entry.runMode, 'live')
+            runButton.Text = 'Start';
+        end
+    end
+
+    function tf = isLooping()
+        tf = ~isempty(loopTimer) && isvalid(loopTimer) && strcmp(loopTimer.Running, 'on');
+    end
+
+    function showRunning()
+        setStatus(sprintf('Live run: updated at %s, every %g s. Press Stop to end.', ...
+            char(datetime('now', 'Format', 'HH:mm:ss')), entry.interval));
     end
 
     function onSliding(k, v)
@@ -155,10 +233,15 @@ function paramExplorer()
         if isempty(entry)
             return;
         end
-        if entry.liveUpdate
-            compute();
-        else
-            setStatus('Press Run to update the plot.');
+        switch entry.runMode
+            case 'slider'
+                compute();
+            case 'button'
+                setStatus('Press Run to update the plot.');
+            case 'live'
+                if ~isLooping()
+                    setStatus('Press Start to begin the live run.');
+                end
         end
     end
 
@@ -191,10 +274,13 @@ function paramExplorer()
         setStatus('');
     end
 
-    function onClose()
+    function onDeleted()
+        % Runs whenever the window is deleted, however it is closed.
+        if ~isempty(loopTimer) && isvalid(loopTimer)
+            stop(loopTimer);
+        end
         removeFolders(entryPaths);
         removeFolders(appPaths);
-        delete(fig);
     end
 
     % ============================================================ helpers
@@ -322,6 +408,7 @@ function paramExplorer()
     end
 
     function renderLive()
+        lastRunOk = false;
         e = entry;
         args = fixedVals;
         for i = e.tunedIdx
@@ -349,6 +436,7 @@ function paramExplorer()
         live.header.Text = headerText('Live', label);
         matchLimits();
         setStatus('');
+        lastRunOk = true;
         drawnow limitrate;
     end
 
@@ -498,7 +586,27 @@ function e = normalizeEntry(raw, idx, appDir)
         inputs{i} = checkInput(inputs{i}, i, e.name);
     end
     e.inputs = inputs;
-    e.liveUpdate = logical(fieldOr(raw, 'liveUpdate', true));
+
+    % How the function is run. e.liveUpdate (true/false) is the older way of
+    % choosing between 'slider' and 'button', and still works.
+    mode = fieldOr(raw, 'runMode', '');
+    if isempty(mode)
+        if logical(fieldOr(raw, 'liveUpdate', true))
+            mode = 'slider';
+        else
+            mode = 'button';
+        end
+    end
+    if ~(ischar(mode) || isstring(mode)) || ~any(strcmpi(mode, {'slider', 'button', 'live'}))
+        configError('"%s": e.runMode must be ''slider'', ''button'' or ''live''.', e.name);
+    end
+    e.runMode = lower(char(mode));
+    e.interval = fieldOr(raw, 'interval', 0.5);
+    if ~(isnumeric(e.interval) && isscalar(e.interval) && isfinite(e.interval) && e.interval >= 0.001)
+        configError('"%s": e.interval must be a number of seconds, at least 0.001.', e.name);
+    end
+    e.interval = round(double(e.interval) * 1000) / 1000;
+
     e.plotArgs = fieldOr(raw, 'plotArgs', []);
     e.numOutputs = fieldOr(raw, 'numOutputs', []);
 end
@@ -1102,6 +1210,12 @@ function txt = describeValue(v)
         cls = ['complex ' cls];
     end
     txt = sprintf('%s %s', dims, cls);
+end
+
+function deleteTimer(t)
+    if isvalid(t)
+        delete(t);
+    end
 end
 
 function configError(fmt, varargin)
