@@ -60,4 +60,4 @@ is added to the MATLAB path while the function is in use.
 |---|---|
 | `Project_Proposal.pdf` | Project requirements. |
 | `DesignPlan.pdf` | Design plan. |
-| `Week1.pdf`, `Week2.pdf`, `Week3.pdf` | Weekly progress reports. |
+| `Week1.pdf` to `Week4.pdf` | Weekly progress reports. |
