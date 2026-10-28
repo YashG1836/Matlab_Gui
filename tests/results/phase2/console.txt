@@ -1,0 +1,482 @@
+Parameter Explorer, Test Phase 2
+MATLAB 26.1.0.3346908 (R2026a) Update 5 on MACA64, 28-Oct-2026 19:32:19
+
+Running Phase2Tests
+.......... .....Error using liveFailing (line 4)
+Simulated measurement failure.
+
+Error in paramExplorer>drawEntry (line 758)
+    [outs{:}] = feval(e.simFcn, args{:});
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+Error in paramExplorer>@()drawEntry(e,args) (line 438)
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
+                                       ^^^^^^^^^^^^^^^^^^
+Error in paramExplorer>captureInto (line 780)
+        drawFn();
+        ^^^^^^^^
+Error in paramExplorer/renderLive (line 438)
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in paramExplorer/compute (line 417)
+                renderLive();
+                ^^^^^^^^^^^^
+Error in paramExplorer/onTick (line 180)
+                compute();
+                ^^^^^^^^^
+Error in paramExplorer>@(~,~)onTick() (line 166)
+            'BusyMode', 'drop', 'TimerFcn', @(~, ~) onTick(), 'StopFcn', @(t, ~) deleteTimer(t));
+                                                    ^^^^^^^^
+Error in timer/timercb (line 90)
+                feval(val{1}, obj, eventStruct, val{2:end});
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in Phase2Tests/R03_errorStopsLive (line 99)
+            pause(1.2);
+            ^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodCore (line 864)
+                    func(content);
+                    ^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethod (line 1326)
+            runner.evaluateMethodCore(pluginData.Method, pluginData.Content, pluginData.Arguments);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/evaluateMethod (line 139)
+            nextOperator.evaluateMethod(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin/evaluateMethod (line 33)
+            evaluateMethod@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodsOnTestContent (line 794)
+                        plugin.evaluateMethod(runner.PluginData.evaluateMethod);
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestMethodCore (line 980)
+            runner.evaluateMethodsOnTestContent(method, testCase);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestCore (line 952)
+                    runner.runTestMethodCore;
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/repeatTest (line 396)
+                    runner.runTestCore;
+                    ^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runSharedTestCase (line 337)
+                    runner.repeatTest(usePlugins);
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestClass (line 1252)
+                runner.runSharedTestCase(runner.PluginData.runSharedTestCase);
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestClass (line 66)
+            nextOperator.runTestClass(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.testrunprogress.ConciseProgressPlugin/runTestClass (line 68)
+            runTestClass@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestSuite (line 1176)
+                    plugin.runTestClass(runner.PluginData.runTestClass);
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsOutputPlugin/runTestSuite (line 73)
+            runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsRecordingPlugin/runTestSuite (line 79)
+            plugin.runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin/runTestSuite (line 23)
+            runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.CodeCoveragePlugin/runTestSuite (line 218)
+            runTestSuite@matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodOnPlugins (line 254)
+                [varargout{1:nargout}] = plugin.(methodName)(pluginData);
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.SerialTestRunStrategy/runTestSuite (line 36)
+            runner.evaluateMethodOnPlugins("runTestSuite", pluginData); 
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.SerialTestRunStrategy/runSession (line 16)
+            strategy.runTestSuite(runner,testSuiteRunPluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runSession (line 1133)
+            runner.TestRunStrategy.runSession(runner,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runSession (line 33)
+            nextOperator.runSession(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsOutputPlugin/runSession (line 58)
+            runSession@matlab.unittest.plugins.TestRunnerPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runSession (line 33)
+            nextOperator.runSession(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.CodeCoveragePlugin/runSession (line 213)
+            runSession@matlab.unittest.plugins.TestRunnerPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodOnPlugins (line 254)
+                [varargout{1:nargout}] = plugin.(methodName)(pluginData);
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/doRunWithFcn (line 242)
+            runner.evaluateMethodOnPlugins(methodName, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/run (line 138)
+            result = doRunWithFcn(runner, "runSession", pluginData);
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in runTestPhase (line 66)
+    results = runner.run(suite);
+              ^^^^^^^^^^^^^^^^^
+..... ...
+Done Phase2Tests
+__________
+
+Running Phase1Tests
+
+================================================================================
+<strong>Verification failed in Phase1Tests/L01_twoFigures.</strong>
+    ----------------
+    Test Diagnostic:
+    ----------------
+    L01: 1 axes, header "Live   |   Frequency = 3 Hz,   Noise = 0.2", status "The plot function opened 2 figures; only the last one is shown." (both figures would give 2 axes)
+    ---------------------
+    Framework Diagnostic:
+    ---------------------
+    <a href="matlab:helpPopup matlab.unittest.TestCase.verifyTrue" style="font-weight:bold">verifyTrue</a> failed.
+    --> The value must evaluate to "true".
+    
+    Actual Value:
+      <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+    
+       0
+    ------------------
+    Stack Information:
+    ------------------
+    In <a href="matlab:opentoline('/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/ExplorerTestCase.m',44,1)">/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/ExplorerTestCase.m (ExplorerTestCase.record) at 44</a>
+    In <a href="matlab:opentoline('/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/Phase1Tests.m',516,1)">/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/Phase1Tests.m (Phase1Tests.L01_twoFigures) at 516</a>
+================================================================================
+...Undefined function 'cdfplot' for input arguments of type 'double'.
+
+Error in plotCdf (line 4)
+    cdfplot(y);
+    ^^^^^^^^^^
+Error in paramExplorer>drawEntry (line 760)
+    feval(e.plotFcn, plotIn{:});
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in paramExplorer>@()drawEntry(e,args) (line 438)
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
+                                       ^^^^^^^^^^^^^^^^^^
+Error in paramExplorer>captureInto (line 780)
+        drawFn();
+        ^^^^^^^^
+Error in paramExplorer/renderLive (line 438)
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in paramExplorer/compute (line 417)
+                renderLive();
+                ^^^^^^^^^^^^
+Error in paramExplorer/selectEntry (line 129)
+                compute();
+                ^^^^^^^^^
+Error in paramExplorer (line 95)
+    selectEntry(1);
+    ^^^^^^^^^^^^^^
+Error in ExplorerTestCase/openApp (line 23)
+            fig = paramExplorer(entries);
+                  ^^^^^^^^^^^^^^^^^^^^^^
+Error in Phase1Tests/L04_toolboxFunction (line 536)
+            app = tc.openApp('L04');
+                  ^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodCore (line 864)
+                    func(content);
+                    ^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethod (line 1326)
+            runner.evaluateMethodCore(pluginData.Method, pluginData.Content, pluginData.Arguments);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/evaluateMethod (line 139)
+            nextOperator.evaluateMethod(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin/evaluateMethod (line 33)
+            evaluateMethod@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodsOnTestContent (line 794)
+                        plugin.evaluateMethod(runner.PluginData.evaluateMethod);
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestMethodCore (line 980)
+            runner.evaluateMethodsOnTestContent(method, testCase);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestCore (line 952)
+                    runner.runTestMethodCore;
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/repeatTest (line 396)
+                    runner.runTestCore;
+                    ^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runSharedTestCase (line 337)
+                    runner.repeatTest(usePlugins);
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestClass (line 1252)
+                runner.runSharedTestCase(runner.PluginData.runSharedTestCase);
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestClass (line 66)
+            nextOperator.runTestClass(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.testrunprogress.ConciseProgressPlugin/runTestClass (line 68)
+            runTestClass@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestSuite (line 1176)
+                    plugin.runTestClass(runner.PluginData.runTestClass);
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsOutputPlugin/runTestSuite (line 73)
+            runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsRecordingPlugin/runTestSuite (line 79)
+            plugin.runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin/runTestSuite (line 23)
+            runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.CodeCoveragePlugin/runTestSuite (line 218)
+            runTestSuite@matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodOnPlugins (line 254)
+                [varargout{1:nargout}] = plugin.(methodName)(pluginData);
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.SerialTestRunStrategy/runTestSuite (line 36)
+            runner.evaluateMethodOnPlugins("runTestSuite", pluginData); 
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.SerialTestRunStrategy/runSession (line 16)
+            strategy.runTestSuite(runner,testSuiteRunPluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runSession (line 1133)
+            runner.TestRunStrategy.runSession(runner,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runSession (line 33)
+            nextOperator.runSession(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsOutputPlugin/runSession (line 58)
+            runSession@matlab.unittest.plugins.TestRunnerPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runSession (line 33)
+            nextOperator.runSession(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.CodeCoveragePlugin/runSession (line 213)
+            runSession@matlab.unittest.plugins.TestRunnerPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodOnPlugins (line 254)
+                [varargout{1:nargout}] = plugin.(methodName)(pluginData);
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/doRunWithFcn (line 242)
+            runner.evaluateMethodOnPlugins(methodName, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/run (line 138)
+            result = doRunWithFcn(runner, "runSession", pluginData);
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in runTestPhase (line 66)
+    results = runner.run(suite);
+              ^^^^^^^^^^^^^^^^^
+
+================================================================================
+<strong>Verification failed in Phase1Tests/L04_toolboxFunction.</strong>
+    ----------------
+    Test Diagnostic:
+    ----------------
+    L04: cdfplot installed 0; 0 axes, header "", status "L04 Function from a toolbox (cdfplot): Undefined function 'cdfplot' for input arguments of type 'double'."
+    ---------------------
+    Framework Diagnostic:
+    ---------------------
+    <a href="matlab:helpPopup matlab.unittest.TestCase.verifyTrue" style="font-weight:bold">verifyTrue</a> failed.
+    --> The value must evaluate to "true".
+    
+    Actual Value:
+      <a href="matlab:helpPopup('logical')" style="font-weight:bold">logical</a>
+    
+       0
+    ------------------
+    Stack Information:
+    ------------------
+    In <a href="matlab:opentoline('/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/ExplorerTestCase.m',44,1)">/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/ExplorerTestCase.m (ExplorerTestCase.record) at 44</a>
+    In <a href="matlab:opentoline('/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/Phase1Tests.m',540,1)">/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/Phase1Tests.m (Phase1Tests.L04_toolboxFunction) at 540</a>
+================================================================================
+......Not enough input arguments. Check that e.inputs lists every input of sineWave, in order.
+. Error using failingGain (line 4)
+Gain above 5 is not supported.
+
+Error in paramExplorer>drawEntry (line 758)
+    [outs{:}] = feval(e.simFcn, args{:});
+                ^^^^^^^^^^^^^^^^^^^^^^^^
+Error in paramExplorer>@()drawEntry(e,args) (line 438)
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
+                                       ^^^^^^^^^^^^^^^^^^
+Error in paramExplorer>captureInto (line 780)
+        drawFn();
+        ^^^^^^^^
+Error in paramExplorer/renderLive (line 438)
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in paramExplorer/compute (line 417)
+                renderLive();
+                ^^^^^^^^^^^^
+Error in paramExplorer/selectEntry (line 129)
+                compute();
+                ^^^^^^^^^
+Error in paramExplorer (line 95)
+    selectEntry(1);
+    ^^^^^^^^^^^^^^
+Error in ExplorerTestCase/openApp (line 23)
+            fig = paramExplorer(entries);
+                  ^^^^^^^^^^^^^^^^^^^^^^
+Error in Phase1Tests/E07_functionFails (line 482)
+            app = tc.openApp('E07');
+                  ^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodCore (line 864)
+                    func(content);
+                    ^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethod (line 1326)
+            runner.evaluateMethodCore(pluginData.Method, pluginData.Content, pluginData.Arguments);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/evaluateMethod (line 139)
+            nextOperator.evaluateMethod(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin/evaluateMethod (line 33)
+            evaluateMethod@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodsOnTestContent (line 794)
+                        plugin.evaluateMethod(runner.PluginData.evaluateMethod);
+                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestMethodCore (line 980)
+            runner.evaluateMethodsOnTestContent(method, testCase);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestCore (line 952)
+                    runner.runTestMethodCore;
+                    ^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/repeatTest (line 396)
+                    runner.runTestCore;
+                    ^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runSharedTestCase (line 337)
+                    runner.repeatTest(usePlugins);
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestClass (line 1252)
+                runner.runSharedTestCase(runner.PluginData.runSharedTestCase);
+                ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestClass (line 66)
+            nextOperator.runTestClass(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.testrunprogress.ConciseProgressPlugin/runTestClass (line 68)
+            runTestClass@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runTestSuite (line 1176)
+                    plugin.runTestClass(runner.PluginData.runTestClass);
+                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsOutputPlugin/runTestSuite (line 73)
+            runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsRecordingPlugin/runTestSuite (line 79)
+            plugin.runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runTestSuite (line 38)
+            nextOperator.runTestSuite(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin/runTestSuite (line 23)
+            runTestSuite@matlab.unittest.plugins.TestRunnerPlugin(plugin, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.CodeCoveragePlugin/runTestSuite (line 218)
+            runTestSuite@matlab.unittest.internal.plugins.CodeCoverageCollectionPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodOnPlugins (line 254)
+                [varargout{1:nargout}] = plugin.(methodName)(pluginData);
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.SerialTestRunStrategy/runTestSuite (line 36)
+            runner.evaluateMethodOnPlugins("runTestSuite", pluginData); 
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.internal.SerialTestRunStrategy/runSession (line 16)
+            strategy.runTestSuite(runner,testSuiteRunPluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/runSession (line 1133)
+            runner.TestRunStrategy.runSession(runner,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runSession (line 33)
+            nextOperator.runSession(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.DiagnosticsOutputPlugin/runSession (line 58)
+            runSession@matlab.unittest.plugins.TestRunnerPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.TestRunnerPlugin/runSession (line 33)
+            nextOperator.runSession(pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.plugins.CodeCoveragePlugin/runSession (line 213)
+            runSession@matlab.unittest.plugins.TestRunnerPlugin(plugin,pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/evaluateMethodOnPlugins (line 254)
+                [varargout{1:nargout}] = plugin.(methodName)(pluginData);
+                                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/doRunWithFcn (line 242)
+            runner.evaluateMethodOnPlugins(methodName, pluginData);
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in matlab.unittest.TestRunner/run (line 138)
+            result = doRunWithFcn(runner, "runSession", pluginData);
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+Error in runTestPhase (line 66)
+    results = runner.run(suite);
+              ^^^^^^^^^^^^^^^^^
+.......... .......... .......... ..........
+Done Phase1Tests
+__________
+
+Failure Summary:
+
+     Name                             Failed  Incomplete  Reason(s)
+    ==============================================================================
+     Phase1Tests/L01_twoFigures         X                 Failed by verification.
+    ------------------------------------------------------------------------------
+     Phase1Tests/L04_toolboxFunction    X                 Failed by verification.
+MATLAB code coverage report has been saved to:
+ <a href="matlab:web('https://127.0.0.1:31516/static/BBHJ44wC/report562bec0b-6fdc-4868-bfc4-1922bb449118/index.html?snc=U5VMGQ&Filterable=true','-noaddressbox','-new')">/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/results/phase2/coverage/index.html</a>
+Cobertura XML code coverage report has been saved to:
+ <a href="matlab:open('/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/results/phase2/coverage.xml')">/Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/results/phase2/coverage.xml</a>
+
+================ Summary ================
+           <strong>Suite</strong>                        <strong>Area</strong>                <strong>Tests</strong>    <strong>Passed</strong>    <strong>Failed</strong>
+    <strong>____________________</strong>    <strong>____________________________</strong>    <strong>_____</strong>    <strong>______</strong>    <strong>______</strong>
+
+    {'Phase 2'         }    {'Code quality'            }      1         1        0   
+    {'Phase 2'         }    {'Stress'                  }      2         2        0   
+    {'Phase 2'         }    {'Speed'                   }      4         4        0   
+    {'Phase 2'         }    {'Clean-up and termination'}      6         6        0   
+    {'Phase 2'         }    {'Live runs in depth'      }      6         6        0   
+    {'Phase 2'         }    {'Correctness'             }      4         4        0   
+    {'Phase 1 (re-run)'}    {'Known limitations'       }      4         2        2   
+    {'Phase 1 (re-run)'}    {'Error messages'          }      8         8        0   
+    {'Phase 1 (re-run)'}    {'Folders'                 }      3         3        0   
+    {'Phase 1 (re-run)'}    {'Kinds of plot'           }      6         6        0   
+    {'Phase 1 (re-run)'}    {'Input types'             }      8         8        0   
+    {'Phase 1 (re-run)'}    {'Kinds of function'       }      5         5        0   
+    {'Phase 1 (re-run)'}    {'Run button and run modes'}      7         7        0   
+    {'Phase 1 (re-run)'}    {'Pin and Clear'           }      5         5        0   
+    {'Phase 1 (re-run)'}    {'Window and controls'     }      4         4        0   
+    {'All'             }    {'All'                     }     73        71        2   
+
+Tests that did not pass:
+  L01  Plot function that opens two figures
+       observed: 1 axes, header "Live   |   Frequency = 3 Hz,   Noise = 0.2", status "The plot function opened 2 figures; only the last one is shown." (both figures would give 2 axes)
+  L04  Function from a toolbox (cdfplot)
+       observed: cdfplot installed 0; 0 axes, header "", status "L04 Function from a toolbox (cdfplot): Undefined function 'cdfplot' for input arguments of type 'double'."
+
+Statement coverage of paramExplorer.m: 86.8 %
+
+Results saved in /Users/yash/Desktop/Python - yash/stt_cse_labs/project-group-30/tests/results/phase2

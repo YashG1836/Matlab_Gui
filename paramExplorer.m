@@ -1,19 +1,25 @@
-function paramExplorer()
+function varargout = paramExplorer(registry)
 %PARAMEXPLORER  Interactive explorer for MATLAB simulation functions.
 %   paramExplorer opens a window listing the functions registered in
 %   functionRegistry.m. Changing an input re-runs the selected function and
 %   redraws its plot. Pin keeps a copy of the current plot for comparison.
 %   See HOWTO.md.
+%
+%   paramExplorer(registry) lists the given entries instead of those in
+%   functionRegistry.m (used by the tests in tests/). fig = paramExplorer(...)
+%   also returns the window.
 
     appDir = fileparts(mfilename('fullpath'));
     appPaths = addFolders({appDir});
     entryPaths = {};
 
-    try
-        registry = functionRegistry();
-    catch err
-        removeFolders(appPaths);
-        error('paramExplorer:registry', 'Could not read functionRegistry.m:\n%s', err.message);
+    if nargin < 1
+        try
+            registry = functionRegistry();
+        catch err
+            removeFolders(appPaths);
+            error('paramExplorer:registry', 'Could not read functionRegistry.m:\n%s', err.message);
+        end
     end
     if ~iscell(registry)
         registry = num2cell(registry);
@@ -60,17 +66,17 @@ function paramExplorer()
 
     uilabel(side, 'Text', 'Function', 'FontWeight', 'bold');
     dropdown = uidropdown(side, 'Items', names, 'ItemsData', 1:numel(names), ...
-        'ValueChangedFcn', @(src, ~) selectEntry(src.Value));
+        'ValueChangedFcn', @(src, ~) selectEntry(src.Value), 'Tag', 'functionList');
     paramHost = uipanel(side, 'BorderType', 'none');
 
     buttons = uigridlayout(side, [1 3]);
     buttons.Padding = [0 0 0 0];
     buttons.ColumnSpacing = 6;
-    runButton = uibutton(buttons, 'Text', 'Run', 'ButtonPushedFcn', @(~, ~) onRun());
-    uibutton(buttons, 'Text', 'Pin', 'ButtonPushedFcn', @(~, ~) onPin());
-    uibutton(buttons, 'Text', 'Clear', 'ButtonPushedFcn', @(~, ~) onClear());
+    runButton = uibutton(buttons, 'Text', 'Run', 'ButtonPushedFcn', @(~, ~) onRun(), 'Tag', 'runButton');
+    uibutton(buttons, 'Text', 'Pin', 'ButtonPushedFcn', @(~, ~) onPin(), 'Tag', 'pinButton');
+    uibutton(buttons, 'Text', 'Clear', 'ButtonPushedFcn', @(~, ~) onClear(), 'Tag', 'clearButton');
 
-    status = uilabel(side, 'Text', '', 'WordWrap', 'on', 'VerticalAlignment', 'top');
+    status = uilabel(side, 'Text', '', 'WordWrap', 'on', 'VerticalAlignment', 'top', 'Tag', 'status');
 
     plotPanel = uipanel(mainGrid, 'BorderType', 'none');
     plotGrid = uigridlayout(plotPanel, [1 1]);
@@ -80,12 +86,16 @@ function paramExplorer()
     plotGrid.RowSpacing = 10;
     plotGrid.Scrollable = 'on';
     live = newRow(plotGrid);
+    live.panel.Tag = 'livePlot';
     plotPanel.AutoResizeChildren = 'off';
     plotPanel.SizeChangedFcn = @(~, ~) layoutRows();
 
     fig.Visible = 'on';
     drawnow;
     selectEntry(1);
+    if nargout > 0
+        varargout{1} = fig;
+    end
 
     % ========================================================= callbacks
     function selectEntry(idx)
@@ -256,9 +266,11 @@ function paramExplorer()
         end
         pinCount = pinCount + 1;
         row = newRow(plotGrid);
+        row.panel.Tag = 'pinnedPlot';
         row.label = live.label;
         row.header.Text = headerText(sprintf('Pinned %d', pinCount), live.label);
         copyGraphics(get(live.holder, 'Children'), row.holder);
+        copyAnnotations(live.holder, row.holder);
         row.axes = sortedAxes(row.holder);
         row.lims = live.lims;
         row.ok = true;
@@ -331,6 +343,7 @@ function paramExplorer()
                     ed.Layout.Row = r;
                     ed.Layout.Column = 2;
                     ed.ValueChangedFcn = @(src, ~) onTyped(k, src.Value);
+                    ed.Tag = ['value:' s.label];
                     r = r + 1;
                     sl = uislider(g, 'Limits', [s.min s.max], 'Value', s.default, ...
                         'MajorTicks', [s.min s.max], ...
@@ -340,6 +353,7 @@ function paramExplorer()
                     sl.Layout.Column = [1 2];
                     sl.ValueChangingFcn = @(~, evt) onSliding(k, evt.Value);
                     sl.ValueChangedFcn = @(src, ~) onSliderSet(k, src.Value);
+                    sl.Tag = ['slider:' s.label];
                     controls(k) = struct('kind', 'slider', 'widget', sl, 'edit', ed, 'spec', s, 'input', i);
                     tuned{i} = s.default;
                 case 'choice'
@@ -352,11 +366,12 @@ function paramExplorer()
                     dd.Layout.Row = r;
                     dd.Layout.Column = 2;
                     dd.ValueChangedFcn = @(src, ~) onChosen(k, src.Value);
+                    dd.Tag = ['choice:' s.label];
                     controls(k) = struct('kind', 'choice', 'widget', dd, 'edit', [], 'spec', s, 'input', i);
                     tuned{i} = s.options{s.defaultNo};
                 otherwise
                     info = uilabel(g, 'Text', s.label, 'FontColor', [0.45 0.45 0.45], ...
-                        'Tooltip', s.source);
+                        'Tooltip', s.source, 'Tag', ['fixed:' s.label]);
                     info.Layout.Row = r;
                     info.Layout.Column = [1 2];
                     fixedLabels{i} = info;
@@ -420,7 +435,7 @@ function paramExplorer()
             runFolder = e.folders{1};
         end
         try
-            captureInto(@() drawEntry(e, args), runFolder, live.holder);
+            nFigures = captureInto(@() drawEntry(e, args), runFolder, live.holder);
         catch err
             if contains(err.message, 'Not enough input arguments')
                 err = MException(err.identifier, '%s Check that e.inputs lists every input of %s, in order.', ...
@@ -436,6 +451,11 @@ function paramExplorer()
         live.header.Text = headerText('Live', label);
         matchLimits();
         setStatus('');
+        if e.isScript
+            setStatus(sprintf('%s is a script: it runs as written, with no inputs to tune.', func2str(e.simFcn)));
+        elseif nFigures > 1
+            setStatus(sprintf('The plot function opened %d figures; only the last one is shown.', nFigures));
+        end
         lastRunOk = true;
         drawnow limitrate;
     end
@@ -517,7 +537,7 @@ function paramExplorer()
     end
 
     function resetLive()
-        delete(get(live.holder, 'Children'));
+        delete([get(live.holder, 'Children'); annotationPanes(live.holder)]);
         live.header.Text = '';
         live.axes = [];
         live.lims = {};
@@ -666,6 +686,12 @@ function e = resolveFunctions(e)
 % work out how the simulate outputs are passed to the plot function.
     e.simFcn = toFunction(e.simulate, 'simulate', e.name);
     hasPlot = ~isempty(e.plot);
+    e.isScript = isScriptFile(e.simFcn);
+    if e.isScript && (~isempty(e.inputs) || hasPlot)
+        configError(['"%s": %s is a script, so it cannot take inputs or pass results to e.plot. ' ...
+            'Turn it into a function (HOWTO.md, recipe 4.11), or list no inputs and set e.plot = ''''.'], ...
+            e.name, func2str(e.simFcn));
+    end
     e.plotFcn = [];
     if hasPlot
         e.plotFcn = toFunction(e.plot, 'plot', e.name);
@@ -734,9 +760,10 @@ function drawEntry(e, args)
     feval(e.plotFcn, plotIn{:});
 end
 
-function captureInto(drawFn, runFolder, holder)
+function nFigures = captureInto(drawFn, runFolder, holder)
 % Call drawFn with figures hidden and runFolder as the current folder, then
 % copy the figure it drew into holder and delete every figure it created.
+% nFigures is the number of figures the code drew in.
     root = groot;
     prevVisible = get(root, 'DefaultFigureVisible');
     prevCurrent = get(root, 'CurrentFigure');
@@ -763,12 +790,15 @@ function captureInto(drawFn, runFolder, holder)
                 source = scratch;
             end
             copyFigure(source, holder);
+            copyAnnotations(source, holder);
         catch failure
         end
     end
 
     after = findall(root, 'Type', 'figure');
     created = after(~ismember(after, before));
+    drawn = created(ishghandle(created) & created ~= scratch);
+    nFigures = sum(arrayfun(@(f) ~isempty(get(f, 'Children')), drawn));
     delete(created(ishghandle(created)));
     if ~isempty(prevCurrent) && ishghandle(prevCurrent)
         set(root, 'CurrentFigure', prevCurrent);
@@ -797,7 +827,7 @@ function copyFigure(source, holder)
     srcAx = kids(isAx);
     cells = gridCells(normalizedPositions(srcAx));
 
-    old = get(holder, 'Children');
+    old = [get(holder, 'Children'); annotationPanes(holder)];
     try
         copies = copyobj(kids, holder);
         newAx = copies(isAx);
@@ -900,6 +930,25 @@ function w = holderPixelWidth(holder)
     end
 end
 
+function panes = annotationPanes(parent)
+% Figure-level annotations (text boxes, arrows) live in a hidden layer.
+    kids = allchild(parent);
+    panes = kids(arrayfun(@(h) isa(h, 'matlab.graphics.shape.internal.AnnotationPane'), kids));
+end
+
+function copyAnnotations(source, target)
+% Copy figure-level annotations too, where this MATLAB release allows it.
+    panes = annotationPanes(source);
+    for i = 1:numel(panes)
+        if ~isempty(allchild(panes(i)))
+            try
+                copyobj(panes(i), target);
+            catch
+            end
+        end
+    end
+end
+
 function copyGraphics(kids, target)
 % Copy axes together with their legends and colorbars; fall back to the
 % axes alone if some object cannot be copied.
@@ -922,7 +971,7 @@ function row = newRow(parent)
     g.RowHeight = {20, '1x'};
     g.RowSpacing = 2;
     g.Padding = [8 4 8 4];
-    row.header = uilabel(g, 'Text', '', 'FontWeight', 'bold');
+    row.header = uilabel(g, 'Text', '', 'FontWeight', 'bold', 'Tag', 'header');
     row.holder = uipanel(g, 'BorderType', 'none');
     row.axes = [];
     row.lims = {};
@@ -1000,7 +1049,7 @@ function v = loadFromFile(file, variable, shownName)
             configError('%s has no variable "%s". It contains: %s.', file, variable, strjoin(vars, ', '));
         end
         v = data.(variable);
-    elseif numel(vars) == 1
+    elseif isscalar(vars)
         v = data.(vars{1});
     elseif isfield(data, base)
         v = data.(base);
@@ -1134,6 +1183,16 @@ function v = fieldOr(s, name, default)
         v = s.(name);
     else
         v = default;
+    end
+end
+
+function tf = isScriptFile(f)
+% True if f is a script (a .m file without a function line).
+    tf = false;
+    try
+        nargin(f);
+    catch err
+        tf = contains(err.message, 'script', 'IgnoreCase', true);
     end
 end
 

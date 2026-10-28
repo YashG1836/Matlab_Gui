@@ -1,0 +1,17 @@
+Suite,Area,Tests,Passed,Failed
+Phase 2,Code quality,1,1,0
+Phase 2,Stress,2,2,0
+Phase 2,Speed,4,4,0
+Phase 2,Clean-up and termination,6,6,0
+Phase 2,Live runs in depth,6,6,0
+Phase 2,Correctness,4,4,0
+Phase 1 (re-run),Known limitations,4,2,2
+Phase 1 (re-run),Error messages,8,8,0
+Phase 1 (re-run),Folders,3,3,0
+Phase 1 (re-run),Kinds of plot,6,6,0
+Phase 1 (re-run),Input types,8,8,0
+Phase 1 (re-run),Kinds of function,5,5,0
+Phase 1 (re-run),Run button and run modes,7,7,0
+Phase 1 (re-run),Pin and Clear,5,5,0
+Phase 1 (re-run),Window and controls,4,4,0
+All,All,73,71,2

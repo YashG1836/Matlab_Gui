@@ -1,0 +1,11 @@
+Suite,Area,Tests,Passed,Failed
+Phase 1,Known limitations,4,1,3
+Phase 1,Error messages,8,7,1
+Phase 1,Folders,3,3,0
+Phase 1,Kinds of plot,6,6,0
+Phase 1,Input types,8,8,0
+Phase 1,Kinds of function,5,5,0
+Phase 1,Run button and run modes,7,7,0
+Phase 1,Pin and Clear,5,5,0
+Phase 1,Window and controls,4,4,0
+All,All,50,46,4

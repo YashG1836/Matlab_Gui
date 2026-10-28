@@ -41,6 +41,9 @@ is added to the MATLAB path while the function is in use.
 
 **To run it and add your own function, see [`HOWTO.md`](HOWTO.md).**
 
+The tool was tested in two test phases with MATLAB's unit and app testing frameworks. The tests use the
+real window for every feature and many kinds of function. See [`tests/TESTING.md`](tests/TESTING.md).
+
 ### Repository layout
 
 | File | Purpose |
@@ -52,6 +55,7 @@ is added to the MATLAB path while the function is in use.
 | `functions/damped_oscillator/` | Example: damped oscillator (fixed settings struct, three sliders, an option list, three subplots). Listed twice: updating while sliders move, and only on **Run**. |
 | `functions/live_sensor/` | Example: live sensor (a simulated measurement, re-run every 0.5 s between **Start** and **Stop**). |
 | `compare_plots.m` | Opens one OFDM and one noisy constellation plot the usual way, without the GUI, for comparison. |
+| `tests/` | Tests for Test Phase 1 and 2, small example functions used by the tests, the results, and how to run them. |
 | `HOWTO.md` | How to run the app and add a function. |
 
 ### Documents
@@ -61,3 +65,5 @@ is added to the MATLAB path while the function is in use.
 | `Project_Proposal.pdf` | Project requirements. |
 | `DesignPlan.pdf` | Design plan. |
 | `Week1.pdf` to `Week4.pdf` | Weekly progress reports. |
+| `TestPhase1.pdf` | Test Phase 1 report: every feature tested, results and failures. |
+| `TestPhase2.pdf` | Test Phase 2 report: correctness, live runs, clean-up, speed, stress, code quality, and fixes after Phase 1. |

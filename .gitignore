@@ -13,3 +13,7 @@ codegen/
 
 # OS
 .DS_Store
+
+# Test results: tables, logs and pictures are kept; bulky generated files are not
+tests/results/*/results.mat
+tests/results/*/coverage/

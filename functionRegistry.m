@@ -144,7 +144,7 @@ function s = choice(label, options, default)
     s.source = '';
 end
 
-function s = fromFile(file, variable)
+function s = fromFile(file, variable) %#ok<DEFNU>
 %FROMFILE  A fixed input loaded from a .mat file (searched in e.folder).
 %   Without a variable name, the file's only variable is used, or the one
 %   with the same name as the file.
