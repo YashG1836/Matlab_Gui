@@ -2,6 +2,9 @@
 timepass.md
 temp.md
 
+# Script that played the demo for the screen recording (not part of the tool)
+demo/
+
 # AI assistant tool config/session files (not part of the submission)
 .claude/
 
